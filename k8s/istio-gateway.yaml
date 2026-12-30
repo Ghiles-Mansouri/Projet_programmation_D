@@ -1,0 +1,62 @@
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: rotisserie-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "*"
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: rotisserie-tls
+      hosts:
+        - "*"
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: rotisserie-routes
+spec:
+  hosts:
+    - "*"
+  gateways:
+    - rotisserie-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /collector/
+      rewrite:
+        uri: /
+      route:
+        - destination:
+            host: collector
+            port:
+              number: 8000
+    - match:
+        - uri:
+            prefix: /analyst/
+      rewrite:
+        uri: /
+      route:
+        - destination:
+            host: analyst
+            port:
+              number: 8001
+    - match:
+        - uri:
+            prefix: /dashboard
+      route:
+        - destination:
+            host: dashboard
+            port:
+              number: 8501
