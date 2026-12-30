@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rotisserie-gateway
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /collector(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: collector
+                port:
+                  number: 8000
+          - path: /analyst(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: analyst
+                port:
+                  number: 8001
