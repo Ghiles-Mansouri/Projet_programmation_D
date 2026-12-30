@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analyst
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analyst
+  template:
+    metadata:
+      labels:
+        app: analyst
+    spec:
+      containers:
+        - name: analyst
+          image: ghilesmns/rotisserie-analyst:v1
+          env:
+            - name: ROOT_PATH
+              value: "/analyst"
+            - name: COLLECTOR_URL
+              value: "http://collector:8000"
+          ports:
+            - containerPort: 8001
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analyst
+spec:
+  selector:
+    app: analyst
+  ports:
+    - name: http
+      port: 8001
+      targetPort: 8001
