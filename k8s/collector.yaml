@@ -14,14 +14,14 @@ spec:
     spec:
       containers:
         - name: collector
-          image: ghilesmns/rotisserie-collector:v1
+          image: ghilesmns/rotisserie-collector:v4
           # ETAPE 2 : decommenter la ligne suivante (prefixe de la gateway)
           command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--root-path", "/collector"]
           # ETAPE 4 : image v4 + decommenter env et REDIS_HOST
           # ETAPE 5 : image v5 + decommenter les variables DB_*
-          # env:
-          #   - name: REDIS_HOST
-          #     value: "redis"
+          env:
+            - name: REDIS_HOST
+              value: "redis"
           #   - name: DB_HOST
           #     value: "postgres"
           #   - name: DB_NAME
